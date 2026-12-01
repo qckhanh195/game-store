@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../context/AuthContext';
-import { Gamepad2, Home, Sparkles, Grid3X3, Package, ShoppingCart, LogOut } from 'lucide-react';
+import { isAdminRole } from '../lib/rbac';
+import { Gamepad2, Home, Sparkles, Grid3X3, Package, ShoppingCart, LogOut, ShieldCheck } from 'lucide-react';
 
 const tabs = [
   { to: '/', label: 'Trang chủ', icon: Home, exact: true },
@@ -78,6 +79,20 @@ export default function Navbar() {
             <div className="flex items-center gap-3 pl-3 border-l border-[#253549]">
               {user ? (
                 <div className="flex items-center gap-3">
+                  {isAdminRole(user.role) && (
+                    <Link
+                      to="/admin"
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 border text-xs font-display font-bold uppercase tracking-wider transition-all ${
+                        location.pathname.startsWith('/admin')
+                          ? 'bg-[#FFB830] border-[#FFB830] text-[#0F1923]'
+                          : 'border-[#FFB830]/50 bg-[#FFB830]/10 text-[#FFB830] hover:bg-[#FFB830] hover:text-[#0F1923]'
+                      }`}
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span className="hidden md:inline">Admin</span>
+                    </Link>
+                  )}
+
                   <Link
                     to="/profile"
                     className="flex items-center group hover:text-[#FF6B4A] transition-colors"

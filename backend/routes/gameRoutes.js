@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Game = require('../models/Game');
 const User = require('../models/User');
+const Category = require('../models/Category');
 const { protect } = require('../middleware/authMiddleware');
 
 // 1. API: Lấy danh sách game kèm Phân trang + Tìm kiếm + Bộ lọc
@@ -50,6 +51,30 @@ router.get('/', async (req, res) => {
       totalPages: Math.ceil(totalGames / limit),
       totalGames,
       data: games
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 1b. API: Lấy danh sách danh mục & tags (từ Category collection + fallback Game)
+router.get('/filters', async (req, res) => {
+  try {
+    const managed = await Category.find({ isActive: true }).sort({ name: 1 });
+    let categories = managed.filter(c => c.type === 'category').map(c => c.name);
+    let tags = managed.filter(c => c.type === 'tag').map(c => c.name);
+
+    if (categories.length === 0) {
+      categories = await Game.distinct('categories');
+    }
+    if (tags.length === 0) {
+      tags = await Game.distinct('tags');
+    }
+
+    res.json({
+      success: true,
+      categories: categories.filter(Boolean).sort(),
+      tags: tags.filter(Boolean).sort(),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

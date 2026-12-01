@@ -6,6 +6,12 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   customId: { type: String, unique: true, sparse: true },
   avatar: { type: String, default: "https://placehold.co/150" },
+  role: {
+    type: String,
+    enum: ['user', 'admin', 'superadmin'],
+    default: 'user'
+  },
+  isActive: { type: Boolean, default: true },
   purchasedGames: { type: [Number], default: [] },
   excludedGames: { type: [Number], default: [] }
 }, { timestamps: true });

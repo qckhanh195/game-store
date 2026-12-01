@@ -15,8 +15,11 @@ const getFullUserResponse = async (user) => {
     email: user.email,
     customId: user.customId,
     avatar: user.avatar,
+    role: user.role || 'user',
+    isActive: user.isActive !== false,
     purchasedGames: purchasedGamesData,
-    excludedGames: user.excludedGames || []
+    excludedGames: user.excludedGames || [],
+    createdAt: user.createdAt,
   };
 };
 
@@ -118,6 +121,11 @@ router.post('/login', async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Email hoặc mật khẩu không chính xác.' });
+    }
+
+    // Kiểm tra trạng thái hoạt động của tài khoản
+    if (user.isActive === false) {
+      return res.status(403).json({ message: 'Tài khoản của bạn đã bị khóa bởi quản trị viên.' });
     }
 
     const token = generateToken(user._id);

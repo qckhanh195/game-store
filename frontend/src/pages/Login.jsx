@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
@@ -12,13 +12,15 @@ export default function Login() {
 
   const { login, user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || '/profile';
 
-  // Nếu người dùng đã đăng nhập, tự động chuyển hướng về trang cá nhân
+  // Nếu người dùng đã đăng nhập, tự động chuyển hướng
   useEffect(() => {
     if (user) {
-      navigate('/profile');
+      navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, redirectTo]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,7 +37,7 @@ export default function Login() {
     setIsSubmitting(false);
 
     if (result.success) {
-      navigate('/profile');
+      navigate(redirectTo, { replace: true });
     } else {
       setError(result.message);
     }

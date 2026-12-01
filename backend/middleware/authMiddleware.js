@@ -22,6 +22,10 @@ const protect = async (req, res, next) => {
         return res.status(401).json({ message: 'Không tìm thấy người dùng với token này.' });
       }
 
+      if (req.user.isActive === false) {
+        return res.status(403).json({ message: 'Tài khoản của bạn đã bị khóa bởi quản trị viên.' });
+      }
+
       next();
     } catch (error) {
       console.error('Lỗi xác thực JWT:', error);
@@ -32,4 +36,27 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+/**
+ * Middleware phân quyền theo vai trò (Role-Based Access Control)
+ */
+const authorize = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ message: 'Vui lòng đăng nhập để tiếp tục.' });
+    }
+
+    const userRole = req.user.role || 'user';
+    if (!roles.includes(userRole)) {
+      return res.status(403).json({
+        message: 'Bạn không có quyền truy cập chức năng này.'
+      });
+    }
+
+    next();
+  };
+};
+
+const requireAdmin = authorize('admin', 'superadmin');
+const requireSuperAdmin = authorize('superadmin');
+
+module.exports = { protect, authorize, requireAdmin, requireSuperAdmin };

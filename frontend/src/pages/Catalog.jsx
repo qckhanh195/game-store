@@ -19,6 +19,8 @@ const POPULAR_CATEGORIES = [
 export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [games, setGames] = useState([]);
+  const [tagsList, setTagsList] = useState(POPULAR_TAGS);
+  const [categoriesList, setCategoriesList] = useState(POPULAR_CATEGORIES);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalGames, setTotalGames] = useState(0);
@@ -30,6 +32,23 @@ export default function Catalog() {
   const activeDeveloper = searchParams.get('developer') || '';
 
   const hasFilter = activeTag || activeCategory || activeDeveloper;
+
+  // Fetch dynamic categories & tags from backend
+  useEffect(() => {
+    gameApi
+      .getFilters()
+      .then((res) => {
+        if (res.success) {
+          if (res.tags?.length > 0) {
+            setTagsList([...new Set([...POPULAR_TAGS.filter((t) => res.tags.includes(t)), ...res.tags])].slice(0, 24));
+          }
+          if (res.categories?.length > 0) {
+            setCategoriesList([...new Set([...POPULAR_CATEGORIES.filter((c) => res.categories.includes(c)), ...res.categories])].slice(0, 20));
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Fetch games whenever filters change
   useEffect(() => {
@@ -127,7 +146,7 @@ export default function Catalog() {
               TAGS PHỔ BIẾN
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {POPULAR_TAGS.map((t) => (
+              {tagsList.map((t) => (
                 <button
                   key={t}
                   onClick={() => setSearchParams({ tag: t })}
@@ -150,7 +169,7 @@ export default function Catalog() {
               DANH MỤC
             </p>
             <div className="space-y-1">
-              {POPULAR_CATEGORIES.map((c) => (
+              {categoriesList.map((c) => (
                 <button
                   key={c}
                   onClick={() => setSearchParams({ category: c })}
