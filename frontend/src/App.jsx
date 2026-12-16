@@ -26,7 +26,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0F1923]">
-      <Navbar />
+      <Navbar /> 
 
       <main className="flex-grow">
         <Routes>
