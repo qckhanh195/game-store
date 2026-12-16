@@ -12,6 +12,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  base:'/game-store',
   assetsInclude: ['**/*.glb'],
   resolve: {
     alias: {
